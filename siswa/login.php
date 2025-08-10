@@ -1,0 +1,162 @@
+<?php 
+error_reporting(E_ALL ^ (E_NOTICE | E_WARNING));
+session_start();
+include '../admin/inc/koneksi.php';
+?>
+
+<!DOCTYPE html>
+<html lang="en"> 
+
+<!-- Mirrored from coderthemes.com/highdmin/layouts/auth-login.html by HTTrack Website Copier/3.x [XR&CO'2014], Sat, 08 Feb 2025 19:20:02 GMT -->
+<head>
+    <meta charset="utf-8" />
+    <title><?= $meta['instansi'] ?></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="A fully featured admin theme which can be used to build CRM, CMS, etc." name="description" />
+    <meta content="Coderthemes" name="author" /> 
+
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="../admin/assets/gambar/<?= $meta['logo'] ?>">
+
+    <!-- Vendor css -->
+    <link href="../admin/assets/css/vendor.min.css" rel="stylesheet" type="text/css" />
+
+    <!-- App css -->
+    <link href="../admin/assets/css/app.min.css" rel="stylesheet" type="text/css" id="app-style" />
+
+    <!-- Icons css -->
+    <link href="../admin/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+
+    <!-- Theme Config Js -->
+    <script src="../admin/assets/js/config.js"></script>
+
+    <!-- Sweetalerts2 -->
+    <script src="../admin/assets/sweetalert2@11.js"></script> 
+
+    <style> 
+        .auth-bg {
+            background: url('../admin/assets/gambar/smabarabai2.jpeg') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .bg-transparant {
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px; 
+            padding: 20px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); 
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-bg d-flex min-vh-100 justify-content-center align-items-center">
+        <div class="row g-0 justify-content-center w-100 m-xxl-5 px-xxl-4 m-3">
+            <div class="col-xl-4 col-lg-5 col-md-6">
+                <div class="card bg-transparant overflow-hidden text-center h-100 p-xxl-4 p-2 mb-0">
+
+                    <hr>
+
+                    <a href="index.php" class="auth-brand text-white">
+                        <h3><?= $meta['singkat'] ?></h3>  
+                    </a>
+
+                    <hr>
+
+                    <h4 class="fw-semibold mb-2 fs-18 text-white">Log in to your account <br> "SISWA"</h4>
+
+                    <p class="text-muted mb-4 text-white">Enter your NISN and password to access siswa panel.</p>
+
+                    <form method="POST" class="text-start mb-3" onsubmit="return validateForm();">   
+                        <div class="mb-3">
+                            <label class="form-label text-white">NISN</label>
+                            <input type="text" name="nisn_siswa" class="form-control" placeholder="Enter your NISN" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-white">Password</label>
+                            <input type="password" id="password" name="password_siswa" class="form-control" placeholder="Enter your password" required>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="togglePassword">
+                                <label class="form-check-label text-white" for="togglePasswordLabel">Lihat Password</label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button class="btn btn-primary fw-semibold" type="submit" name="login"> Log In </button> 
+                        </div>
+                    </form>
+                    <?php
+                        if (isset($_POST['login'])) {
+                            $nisn_siswa = $_POST['nisn_siswa'];
+                            $password_siswa = $_POST['password_siswa'];
+
+                            $ambil = $con->query("SELECT * FROM anggota_siswa WHERE nisn_siswa='$nisn_siswa' AND password_siswa='$password_siswa' AND status_siswa='Aktif' "); 
+                            $akunyangcocok = $ambil->num_rows; 
+                            if ($akunyangcocok==1) 
+                            {
+                                $akun = $ambil->fetch_assoc();
+                                $_SESSION["siswa"] = $akun;
+                                echo "<script>
+                                            Swal.fire({
+                                                title: 'Login Berhasil!',
+                                                text: 'Selamat datang, Anda berhasil login.',
+                                                icon: 'success',
+                                                showConfirmButton: false,
+                                                timer: 2000
+                                            }).then(() => {
+                                                window.location = 'index.php';
+                                            });
+                                        </script>";
+                            }
+                             else
+                            {
+                                echo "<script>
+                                            Swal.fire({
+                                                title: 'Login Gagal!',
+                                                text: 'Periksa akun anda!',
+                                                icon: 'error',
+                                                confirmButtonText: 'Coba Lagi'
+                                            }).then(() => {
+                                                window.location = 'login.php';
+                                            });
+                                        </script>";
+                            } 
+                        }
+                    ?>  
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendor js -->
+    <script src="../admin/assets/js/vendor.min.js"></script>
+
+    <!-- App js -->
+    <script src="../admin/assets/js/app.js"></script>   
+
+    <script>
+        document.getElementById('togglePassword').addEventListener('change', function () {
+            var passwordField = document.getElementById('password');
+            var label = document.querySelector('label[for="togglePasswordLabel"]');
+
+            if (this.checked) {
+                passwordField.type = 'text';
+                label.textContent = 'Sembunyikan Password';
+            } else {
+                passwordField.type = 'password';
+                label.textContent = 'Lihat Password';
+            }
+        });
+    </script>
+
+</body>
+
+
+<!-- Mirrored from coderthemes.com/highdmin/layouts/auth-login.html by HTTrack Website Copier/3.x [XR&CO'2014], Sat, 08 Feb 2025 19:20:02 GMT -->
+</html>
